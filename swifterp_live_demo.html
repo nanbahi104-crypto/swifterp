@@ -1,0 +1,620 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0b0d14;--bg2:#111420;--bg3:#161a28;--surface:#1e2338;--surface2:#242840;--surface3:#2a3050;
+  --border:#2e3550;--border2:#3a4165;--text:#e8eaf4;--text2:#a0a8c4;--text3:#6b7394;
+  --accent:#4f6ef7;--accent2:#6b84ff;--green:#2dd4a0;--amber:#f0a035;--red:#f05068;
+  --purple:#9b6ef7;--cyan:#35c8e8;--radius:10px;--sidebar:200px;
+}
+body{font-family:'Sora',system-ui,sans-serif;font-size:13px;background:var(--bg);color:var(--text);height:600px;overflow:hidden}
+.shell{display:flex;height:600px}
+.sidebar{width:var(--sidebar);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.logo{padding:14px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.logo-icon{width:30px;height:30px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.logo-text{font-weight:700;font-size:14px}
+.logo-text span{color:var(--accent2)}
+.nav{flex:1;overflow-y:auto;padding:6px 0}
+.nav-section{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;padding:10px 14px 3px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;border-radius:6px;margin:1px 5px;color:var(--text2);font-size:12px;font-weight:500;transition:all .15s}
+.nav-item:hover{background:rgba(79,110,247,.08);color:var(--text)}
+.nav-item.active{background:rgba(79,110,247,.15);color:var(--accent2)}
+.nav-icon{font-size:16px;width:20px;text-align:center}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:50px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:10px;flex-shrink:0}
+.search{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--text);font-size:12px;outline:none;font-family:inherit}
+.search::placeholder{color:var(--text3)}
+.topbar-btn{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:5px 10px;color:var(--text2);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.topbar-btn:hover{background:var(--surface2);color:var(--text)}
+.topbar-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.content{flex:1;overflow-y:auto;padding:16px;background:var(--bg)}
+.page{display:none}
+.page.active{display:block}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;position:relative;overflow:hidden;cursor:pointer}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat-card.blue::before{background:var(--accent)}
+.stat-card.green::before{background:var(--green)}
+.stat-card.amber::before{background:var(--amber)}
+.stat-card.red::before{background:var(--red)}
+.stat-card.purple::before{background:var(--purple)}
+.stat-icon{font-size:20px;margin-bottom:8px}
+.stat-val{font-size:22px;font-weight:700;letter-spacing:-.5px}
+.stat-label{font-size:11px;color:var(--text3);margin-top:2px;font-weight:500}
+.stat-change{font-size:10px;color:var(--green);margin-top:4px}
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:600}
+.badge.green{background:rgba(45,212,160,.12);color:var(--green)}
+.badge.amber{background:rgba(240,160,53,.12);color:var(--amber)}
+.badge.red{background:rgba(240,80,104,.12);color:var(--red)}
+.badge.blue{background:rgba(79,110,247,.15);color:var(--accent2)}
+.badge.purple{background:rgba(155,110,247,.12);color:var(--purple)}
+.badge.cyan{background:rgba(53,200,232,.12);color:var(--cyan)}
+.badge.gray{background:var(--surface2);color:var(--text3)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-title{font-size:13px;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.table{width:100%;border-collapse:collapse;font-size:12px}
+.table th{text-align:left;padding:7px 8px;font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border)}
+.table td{padding:8px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle}
+.table tr:hover td{background:var(--surface2);cursor:pointer}
+.table tr:last-child td{border-bottom:none}
+.awb{font-family:monospace;color:var(--accent2);font-size:11px}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;border:none;font-family:inherit;transition:all .15s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-ghost{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface3)}
+.btn-sm{padding:4px 9px;font-size:11px}
+.tl{display:flex;align-items:flex-start;gap:0;margin:14px 0}
+.tl-step{display:flex;flex-direction:column;align-items:center;flex:1;position:relative}
+.tl-step::after{content:'';position:absolute;top:13px;left:50%;right:-50%;height:2px;background:var(--border)}
+.tl-step:last-child::after{display:none}
+.tl-step.done::after{background:var(--green)}
+.tl-step.active::after{background:linear-gradient(to right,var(--green),var(--border))}
+.tl-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;z-index:1;border:2px solid var(--border);background:var(--bg2)}
+.tl-step.done .tl-dot{background:var(--green);border-color:var(--green);color:#fff}
+.tl-step.active .tl-dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.tl-step.pending .tl-dot{color:var(--text3)}
+.tl-lbl{font-size:9px;color:var(--text3);margin-top:4px;text-align:center}
+.tl-step.done .tl-lbl{color:var(--green)}
+.tl-step.active .tl-lbl{color:var(--accent2)}
+.form-group{margin-bottom:12px}
+.form-label{display:block;font-size:10px;font-weight:600;color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.form-control{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px 10px;color:var(--text);font-size:12px;outline:none;font-family:inherit}
+.form-control:focus{border-color:var(--accent)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pb{height:5px;background:var(--surface3);border-radius:4px;overflow:hidden;margin-top:4px}
+.pb-fill{height:100%;border-radius:4px}
+.alert-success{background:rgba(45,212,160,.1);color:var(--green);border:1px solid rgba(45,212,160,.3);border-radius:6px;padding:10px 14px;font-size:12px;margin-top:12px}
+.tab-bar{display:flex;gap:4px;margin-bottom:14px;background:var(--surface);padding:4px;border-radius:6px;border:1px solid var(--border)}
+.tab-item{flex:1;text-align:center;padding:6px;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;color:var(--text3)}
+.tab-item.active{background:var(--accent);color:#fff}
+.role-badge{font-size:11px;background:rgba(155,110,247,.12);color:var(--purple);padding:3px 9px;border-radius:20px;font-weight:500}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--purple));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.notif-dot{width:7px;height:7px;background:var(--red);border-radius:50%;border:1px solid var(--bg2)}
+.progress-row{display:flex;align-items:center;gap:10px;padding:10px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);margin-bottom:6px}
+.driver-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0}
+</style>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">🚚</div>
+      <div class="logo-text">Swift<span>ERP</span></div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">Main</div>
+      <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="nav-icon">📊</span>Dashboard</div>
+      <div class="nav-item" onclick="showPage('shipments',this)"><span class="nav-icon">📦</span>Shipments</div>
+      <div class="nav-item" onclick="showPage('tracking',this)"><span class="nav-icon">🔍</span>Tracking</div>
+      <div class="nav-item" onclick="showPage('pickup',this)"><span class="nav-icon">🏠</span>Pickup Requests</div>
+      <div class="nav-section">Management</div>
+      <div class="nav-item" onclick="showPage('customers',this)"><span class="nav-icon">👥</span>Customers</div>
+      <div class="nav-item" onclick="showPage('drivers',this)"><span class="nav-icon">🏍️</span>Drivers</div>
+      <div class="nav-item" onclick="showPage('inventory',this)"><span class="nav-icon">🗃️</span>Inventory</div>
+      <div class="nav-section">Finance</div>
+      <div class="nav-item" onclick="showPage('accounts',this)"><span class="nav-icon">💰</span>Accounts</div>
+      <div class="nav-item" onclick="showPage('reports',this)"><span class="nav-icon">📈</span>Reports</div>
+      <div class="nav-section">System</div>
+      <div class="nav-item" onclick="showPage('notifications',this)"><span class="nav-icon">🔔</span>Notifications</div>
+      <div class="nav-item" onclick="showPage('settings',this)"><span class="nav-icon">⚙️</span>Settings</div>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <input class="search" placeholder="Search AWB, customers, drivers..." />
+      <div class="topbar-btn">🔔 <span style="position:relative;display:inline-flex;align-items:center"><span class="notif-dot" style="position:absolute;top:-3px;right:-3px"></span></span></div>
+      <div class="topbar-btn primary" onclick="showPage('create',document.querySelector('.nav-item'))">➕ New Shipment</div>
+      <div class="role-badge">Super Admin</div>
+      <div class="avatar">SA</div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="stat-grid">
+          <div class="stat-card blue"><div class="stat-icon">📦</div><div class="stat-val">2,847</div><div class="stat-label">Total Shipments</div><div class="stat-change">↑ 12.4% this month</div></div>
+          <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-val">2,391</div><div class="stat-label">Delivered</div><div class="stat-change">↑ 8.2% this month</div></div>
+          <div class="stat-card amber"><div class="stat-icon">⏳</div><div class="stat-val">348</div><div class="stat-label">In Progress</div><div class="stat-change">64 pending today</div></div>
+          <div class="stat-card red"><div class="stat-icon">↩️</div><div class="stat-val">108</div><div class="stat-label">Returned</div><div class="stat-change">3.8% return rate</div></div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card purple"><div class="stat-icon">💰</div><div class="stat-val">SAR 148K</div><div class="stat-label">Monthly Revenue</div><div class="stat-change">↑ 15.3% vs last month</div></div>
+          <div class="stat-card blue"><div class="stat-icon">🚗</div><div class="stat-val">38 / 47</div><div class="stat-label">Drivers On Duty</div><div class="stat-change">2 new this month</div></div>
+          <div class="stat-card amber"><div class="stat-icon">🏠</div><div class="stat-val">23</div><div class="stat-label">Pickup Requests</div><div class="stat-change">Today pending</div></div>
+          <div class="stat-card green"><div class="stat-icon">👥</div><div class="stat-val">1,240</div><div class="stat-label">Active Customers</div><div class="stat-change">↑ 34 new this month</div></div>
+        </div>
+        <div class="grid3">
+          <div class="card">
+            <div class="card-header"><div class="card-title">📋 Recent Shipments</div><button class="btn btn-ghost btn-sm" onclick="showPage('shipments',null)">View All →</button></div>
+            <table class="table">
+              <thead><tr><th>AWB</th><th>Customer</th><th>Route</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr onclick="showPage('tracking',null)"><td class="awb">SW-2026-008821</td><td>Ahmed Al-Rashid</td><td style="font-size:11px;color:var(--text3)">Riyadh → Jeddah</td><td><span class="badge green">Delivered</span></td></tr>
+                <tr onclick="showPage('tracking',null)"><td class="awb">SW-2026-008822</td><td>Fatima Store</td><td style="font-size:11px;color:var(--text3)">Dammam → Riyadh</td><td><span class="badge blue">In Transit</span></td></tr>
+                <tr onclick="showPage('tracking',null)"><td class="awb">SW-2026-008823</td><td>Mohammed Tech</td><td style="font-size:11px;color:var(--text3)">Riyadh → Mecca</td><td><span class="badge amber">Out for Delivery</span></td></tr>
+                <tr onclick="showPage('tracking',null)"><td class="awb">SW-2026-008824</td><td>Nora Boutique</td><td style="font-size:11px;color:var(--text3)">Jeddah → Medina</td><td><span class="badge cyan">Arrived Hub</span></td></tr>
+                <tr onclick="showPage('tracking',null)"><td class="awb">SW-2026-008825</td><td>Khalid Electronics</td><td style="font-size:11px;color:var(--text3)">Riyadh → Taif</td><td><span class="badge red">Returned</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">🏍️ Top Drivers Today</div></div>
+            <div class="progress-row"><div class="driver-av" style="background:linear-gradient(135deg,var(--accent),var(--purple))">KA</div><div style="flex:1"><div style="font-weight:600;font-size:12px">Khalid Al-Amoudi</div><div style="font-size:10px;color:var(--text3)">Riyadh Central • ⭐ 4.9</div><div class="pb"><div class="pb-fill" style="width:80%;background:var(--accent)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:2px">24 deliveries</div></div><div style="font-size:20px;font-weight:700;color:var(--accent2)">24</div></div>
+            <div class="progress-row"><div class="driver-av" style="background:linear-gradient(135deg,var(--green),var(--cyan))">SM</div><div style="flex:1"><div style="font-weight:600;font-size:12px">Saeed Mahmoud</div><div style="font-size:10px;color:var(--text3)">Riyadh North • ⭐ 4.8</div><div class="pb"><div class="pb-fill" style="width:70%;background:var(--green)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:2px">21 deliveries</div></div><div style="font-size:20px;font-weight:700;color:var(--green)">21</div></div>
+            <div class="progress-row"><div class="driver-av" style="background:linear-gradient(135deg,var(--amber),var(--red))">RG</div><div style="flex:1"><div style="font-weight:600;font-size:12px">Rami Al-Ghamdi</div><div style="font-size:10px;color:var(--text3)">Riyadh South • ⭐ 4.7</div><div class="pb"><div class="pb-fill" style="width:60%;background:var(--amber)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:2px">18 deliveries</div></div><div style="font-size:20px;font-weight:700;color:var(--amber)">18</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">💹 Revenue — Last 6 Months (SAR)</div></div>
+          <div style="display:flex;align-items:flex-end;gap:8px;height:90px;padding-top:10px">
+            <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:4px"><div style="flex:1;width:100%;background:var(--accent);border-radius:4px 4px 0 0;opacity:.7;height:61%"></div><div style="font-size:9px;color:var(--text3)">Jan</div></div>
+            <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:4px"><div style="flex:1;width:100%;background:var(--accent);border-radius:4px 4px 0 0;opacity:.75;height:67%"></div><div style="font-size:9px;color:var(--text3)">Feb</div></div>
+            <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:4px"><div style="flex:1;width:100%;background:var(--accent);border-radius:4px 4px 0 0;opacity:.8;height:74%"></div><div style="font-size:9px;color:var(--text3)">Mar</div></div>
+            <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:4px"><div style="flex:1;width:100%;background:var(--accent);border-radius:4px 4px 0 0;opacity:.85;height:80%"></div><div style="font-size:9px;color:var(--text3)">Apr</div></div>
+            <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:4px"><div style="flex:1;width:100%;background:var(--accent);border-radius:4px 4px 0 0;opacity:.9;height:86%"></div><div style="font-size:9px;color:var(--text3)">May</div></div>
+            <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:4px"><div style="flex:1;width:100%;background:var(--green);border-radius:4px 4px 0 0;height:100%"></div><div style="font-size:9px;color:var(--text3)">Jun</div></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:4px"><span>SAR 98K</span><span>SAR 108K</span><span>SAR 118K</span><span>SAR 128K</span><span>SAR 138K</span><span style="color:var(--green);font-weight:600">SAR 160K ↑</span></div>
+        </div>
+      </div>
+
+      <!-- SHIPMENTS -->
+      <div class="page" id="page-shipments">
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-primary btn-sm" onclick="showPage('create',null)">➕ Create Shipment</button>
+            <button class="btn btn-ghost btn-sm">📤 Excel</button>
+          </div>
+          <select class="form-control" style="width:140px;padding:5px 8px;font-size:11px"><option>All Status</option><option>Booked</option><option>In Transit</option><option>Delivered</option><option>Returned</option></select>
+        </div>
+        <div class="stat-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px">
+          <div class="stat-card blue" style="padding:10px"><div class="stat-val" style="font-size:18px">2,847</div><div class="stat-label">Total</div></div>
+          <div class="stat-card green" style="padding:10px"><div class="stat-val" style="font-size:18px">2,391</div><div class="stat-label">Delivered</div></div>
+          <div class="stat-card blue" style="padding:10px"><div class="stat-val" style="font-size:18px">284</div><div class="stat-label">In Transit</div></div>
+          <div class="stat-card amber" style="padding:10px"><div class="stat-val" style="font-size:18px">64</div><div class="stat-label">Pending</div></div>
+          <div class="stat-card red" style="padding:10px"><div class="stat-val" style="font-size:18px">108</div><div class="stat-label">Returned</div></div>
+        </div>
+        <div class="card">
+          <table class="table">
+            <thead><tr><th>AWB Number</th><th>Sender</th><th>Receiver</th><th>Route</th><th>Weight</th><th>COD</th><th>Charges</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr onclick="showPage('tracking',null)"><td class="awb">SW-2026-008821</td><td>Ahmed Al-Rashid</td><td>Fatima Store</td><td style="font-size:10px;color:var(--text3)">Riyadh→Jeddah</td><td>2.5 kg</td><td>—</td><td>SAR 40.25</td><td><span class="badge green">Delivered</span></td></tr>
+              <tr onclick="showPage('tracking',null)"><td class="awb">SW-2026-008822</td><td>Fatima Store</td><td>Mohammed Tech</td><td style="font-size:10px;color:var(--text3)">Dammam→Riyadh</td><td>5.0 kg</td><td>SAR 250</td><td>SAR 63.25</td><td><span class="badge blue">In Transit</span></td></tr>
+              <tr onclick="showPage('tracking',null)"><td class="awb">SW-2026-008823</td><td>Mohammed Tech</td><td>Sara Fashion</td><td style="font-size:10px;color:var(--text3)">Riyadh→Mecca</td><td>1.2 kg</td><td>SAR 120</td><td>SAR 51.75</td><td><span class="badge amber">Out for Delivery</span></td></tr>
+              <tr onclick="showPage('tracking',null)"><td class="awb">SW-2026-008824</td><td>Nora Boutique</td><td>Hassan Store</td><td style="font-size:10px;color:var(--text3)">Jeddah→Medina</td><td>0.3 kg</td><td>—</td><td>SAR 28.75</td><td><span class="badge cyan">Arrived Hub</span></td></tr>
+              <tr onclick="showPage('tracking',null)"><td class="awb">SW-2026-008825</td><td>Khalid Electronics</td><td>Bader Retail</td><td style="font-size:10px;color:var(--text3)">Riyadh→Taif</td><td>8.5 kg</td><td>SAR 500</td><td>SAR 86.25</td><td><span class="badge red">Returned</span></td></tr>
+              <tr onclick="showPage('tracking',null)"><td class="awb">SW-2026-008826</td><td>Turki Wholesale</td><td>Omar Store</td><td style="font-size:10px;color:var(--text3)">Riyadh→Riyadh</td><td>12.0 kg</td><td>—</td><td>SAR 28.75</td><td><span class="badge gray">Booked</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CREATE SHIPMENT -->
+      <div class="page" id="page-create">
+        <div style="display:flex;justify-content:space-between;margin-bottom:14px">
+          <div><div style="font-size:16px;font-weight:700">📦 Create New Shipment</div><div style="font-size:11px;color:var(--text3);margin-top:2px">AWB number auto-generated</div></div>
+          <button class="btn btn-ghost btn-sm" onclick="showPage('shipments',null)">← Back</button>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div style="font-size:12px;font-weight:600;color:var(--accent2);margin-bottom:12px">📤 Sender Details</div>
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">Sender Name</label><input class="form-control" value="Ahmed Al-Rashid" /></div>
+              <div class="form-group"><label class="form-label">Phone</label><input class="form-control" value="+966 50 100 0001" /></div>
+              <div class="form-group"><label class="form-label">City</label><input class="form-control" value="Riyadh" /></div>
+              <div class="form-group"><label class="form-label">Address</label><input class="form-control" value="Al Olaya, Building 12" /></div>
+            </div>
+          </div>
+          <div class="card">
+            <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:12px">📥 Receiver Details</div>
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">Receiver Name</label><input class="form-control" value="Fatima Store" /></div>
+              <div class="form-group"><label class="form-label">Phone</label><input class="form-control" value="+966 55 200 0002" /></div>
+              <div class="form-group"><label class="form-label">City</label><input class="form-control" value="Jeddah" /></div>
+              <div class="form-group"><label class="form-label">Address</label><input class="form-control" value="Al Hamra, Shop 44" /></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:12px;font-weight:600;margin-bottom:12px">📋 Shipment Details</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px">
+            <div class="form-group"><label class="form-label">Type</label><select class="form-control"><option>Parcel</option><option>Document</option><option>Fragile</option><option>Refrigerated</option></select></div>
+            <div class="form-group"><label class="form-label">Area</label><select class="form-control" id="area-sel" onchange="calcPrice()"><option value="intercity">Intercity</option><option value="within_city">Within City</option><option value="remote">Remote</option></select></div>
+            <div class="form-group"><label class="form-label">Weight (kg)</label><input class="form-control" type="number" value="2.5" id="weight-inp" oninput="calcPrice()" /></div>
+            <div class="form-group"><label class="form-label">Pieces</label><input class="form-control" type="number" value="1" /></div>
+            <div class="form-group"><label class="form-label">COD Amount (SAR)</label><input class="form-control" type="number" value="0" id="cod-inp" oninput="calcPrice()" /></div>
+            <div class="form-group"><label class="form-label">Dimensions</label><input class="form-control" placeholder="L×W×H cm" /></div>
+          </div>
+        </div>
+        <div class="card" style="border-color:var(--accent);background:rgba(79,110,247,.05)">
+          <div style="font-size:12px;font-weight:600;margin-bottom:10px">💰 Auto-Calculated Charges</div>
+          <div style="display:flex;gap:30px">
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px"><span style="color:var(--text3)">Delivery Charges</span><span id="sub-val">SAR 35.00</span></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px"><span style="color:var(--text3)">VAT (15%)</span><span id="vat-val">SAR 5.25</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:15px;font-weight:700"><span>Total</span><span style="color:var(--green)" id="total-val">SAR 40.25</span></div>
+            </div>
+          </div>
+        </div>
+        <div id="create-success" style="display:none" class="alert-success">✅ Shipment Created! AWB: <span style="font-family:monospace;font-size:14px;font-weight:600">SW-2026-008827</span> — <button class="btn btn-ghost btn-sm" onclick="showPage('tracking',null)" style="margin-left:8px">Track It →</button></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:10px;font-size:14px;font-weight:600;margin-top:4px" onclick="createShipment()">✅ Create Shipment & Generate AWB</button>
+      </div>
+
+      <!-- TRACKING -->
+      <div class="page" id="page-tracking">
+        <div class="card">
+          <div style="font-size:12px;font-weight:600;margin-bottom:10px">🔍 Track Shipment</div>
+          <div style="display:flex;gap:8px">
+            <input class="form-control" id="track-input" value="SW-2026-008822" style="flex:1" placeholder="Enter AWB number..." />
+            <button class="btn btn-primary" onclick="doTrack()">Track Now</button>
+            <button class="btn btn-ghost">📷 Scan QR</button>
+          </div>
+        </div>
+        <div id="track-result">
+          <div class="card" style="background:var(--bg3)">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+              <div>
+                <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em">Shipment AWB</div>
+                <div style="font-family:monospace;font-size:20px;color:var(--accent2);margin-top:3px;font-weight:500" id="track-awb">SW-2026-008822</div>
+              </div>
+              <span class="badge blue" style="font-size:12px;padding:5px 12px" id="track-status">In Transit</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+              <div><div style="font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase">From</div><div style="font-weight:600;font-size:12px;margin-top:2px">Dammam</div></div>
+              <div><div style="font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase">To</div><div style="font-weight:600;font-size:12px;margin-top:2px">Riyadh</div></div>
+              <div><div style="font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase">Weight</div><div style="font-weight:600;font-size:12px;margin-top:2px">5.0 kg • 1 piece</div></div>
+              <div><div style="font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase">ETA</div><div style="font-weight:600;font-size:12px;margin-top:2px">Within 24 hrs</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div style="font-size:12px;font-weight:600;margin-bottom:12px">🗺️ Shipment Journey</div>
+            <div class="tl">
+              <div class="tl-step done"><div class="tl-dot">✓</div><div class="tl-lbl">Booked</div></div>
+              <div class="tl-step done"><div class="tl-dot">✓</div><div class="tl-lbl">Picked Up</div></div>
+              <div class="tl-step active"><div class="tl-dot">●</div><div class="tl-lbl">In Transit</div></div>
+              <div class="tl-step pending"><div class="tl-dot">○</div><div class="tl-lbl">Arrived Hub</div></div>
+              <div class="tl-step pending"><div class="tl-dot">○</div><div class="tl-lbl">Out for Delivery</div></div>
+              <div class="tl-step pending"><div class="tl-dot">○</div><div class="tl-lbl">Delivered</div></div>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="card">
+              <div style="font-size:12px;font-weight:600;margin-bottom:10px">📋 Tracking History</div>
+              <div style="font-size:11px">
+                <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;gap:10px"><div style="color:var(--text3);min-width:90px">Jun 07 • 14:22</div><div><div style="font-weight:600;color:var(--accent2)">In Transit</div><div style="color:var(--text3);margin-top:1px">Package in transport truck</div><div style="color:var(--text3)">📍 Dammam-Riyadh Highway</div></div></div>
+                <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;gap:10px"><div style="color:var(--text3);min-width:90px">Jun 07 • 09:15</div><div><div style="font-weight:600;color:var(--accent2)">Picked Up</div><div style="color:var(--text3);margin-top:1px">Collected from sender</div><div style="color:var(--text3)">📍 Dammam Hub</div></div></div>
+                <div style="padding:8px 0;display:flex;gap:10px"><div style="color:var(--text3);min-width:90px">Jun 06 • 16:40</div><div><div style="font-weight:600;color:var(--text2)">Booked</div><div style="color:var(--text3);margin-top:1px">AWB generated, shipment registered</div></div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div style="font-size:12px;font-weight:600;margin-bottom:10px">📦 Details</div>
+              <div style="font-size:12px">
+                <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text3)">Sender</span><span style="font-weight:500">Fatima Store</span></div>
+                <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text3)">Receiver</span><span style="font-weight:500">Mohammed Tech</span></div>
+                <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text3)">Type</span><span class="badge blue">Parcel</span></div>
+                <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text3)">Total Charges</span><span style="font-weight:600">SAR 63.25</span></div>
+                <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text3)">COD Amount</span><span style="color:var(--amber);font-weight:600">SAR 250</span></div>
+                <div style="display:flex;justify-content:space-between;padding:6px 0"><span style="color:var(--text3)">Driver</span><span style="font-weight:500">Khalid Al-Amoudi</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CUSTOMERS -->
+      <div class="page" id="page-customers">
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+          <button class="btn btn-primary btn-sm">➕ Add Customer</button>
+          <input class="form-control" placeholder="Search customers..." style="width:220px" />
+        </div>
+        <div class="stat-grid" style="margin-bottom:12px">
+          <div class="stat-card blue" style="padding:10px"><div class="stat-val" style="font-size:18px">1,240</div><div class="stat-label">Total Customers</div></div>
+          <div class="stat-card green" style="padding:10px"><div class="stat-val" style="font-size:18px">312</div><div class="stat-label">Corporate</div></div>
+          <div class="stat-card purple" style="padding:10px"><div class="stat-val" style="font-size:18px">SAR 48K</div><div class="stat-label">Outstanding</div></div>
+          <div class="stat-card amber" style="padding:10px"><div class="stat-val" style="font-size:18px">SAR 2.4M</div><div class="stat-label">Credit Limit Total</div></div>
+        </div>
+        <div class="card">
+          <table class="table">
+            <thead><tr><th>Customer</th><th>Type</th><th>Phone</th><th>City</th><th>Credit Limit</th><th>Outstanding</th><th>Shipments</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><div style="font-weight:600">Ahmed Al-Rashid</div><div style="font-size:10px;color:var(--text3)">ahmed@rashid.com</div></td><td><span class="badge purple">Corporate</span></td><td>+966 50 100 0001</td><td>Riyadh</td><td>SAR 10,000</td><td style="color:var(--green)">SAR 0</td><td>248</td><td><span class="badge green">Active</span></td></tr>
+              <tr><td><div style="font-weight:600">Fatima Store</div><div style="font-size:10px;color:var(--text3)">info@fatimastore.com</div></td><td><span class="badge cyan">E-commerce</span></td><td>+966 55 200 0002</td><td>Jeddah</td><td>SAR 25,000</td><td style="color:var(--amber)">SAR 3,400</td><td>892</td><td><span class="badge green">Active</span></td></tr>
+              <tr><td><div style="font-weight:600">Mohammed Tech</div><div style="font-size:10px;color:var(--text3)">sales@motech.sa</div></td><td><span class="badge purple">Corporate</span></td><td>+966 55 300 0003</td><td>Riyadh</td><td>SAR 50,000</td><td style="color:var(--red)">SAR 12,100</td><td>1,204</td><td><span class="badge green">Active</span></td></tr>
+              <tr><td><div style="font-weight:600">Turki Wholesale</div><div style="font-size:10px;color:var(--text3)">turki@wholesale.sa</div></td><td><span class="badge purple">Corporate</span></td><td>+966 55 700 0007</td><td>Riyadh</td><td>SAR 80,000</td><td style="color:var(--green)">SAR 0</td><td>2,180</td><td><span class="badge green">Active</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- DRIVERS -->
+      <div class="page" id="page-drivers">
+        <div class="stat-grid">
+          <div class="stat-card blue"><div class="stat-icon">🏍️</div><div class="stat-val">47</div><div class="stat-label">Total Drivers</div></div>
+          <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-val">38</div><div class="stat-label">On Duty</div></div>
+          <div class="stat-card amber"><div class="stat-icon">📦</div><div class="stat-val">284</div><div class="stat-label">Active Deliveries</div></div>
+          <div class="stat-card purple"><div class="stat-icon">⭐</div><div class="stat-val">4.8</div><div class="stat-label">Avg Rating</div></div>
+        </div>
+        <div class="card">
+          <table class="table">
+            <thead><tr><th>Driver</th><th>Zone</th><th>Vehicle</th><th>Status</th><th>Rating</th><th>Today</th><th>Total</th></tr></thead>
+            <tbody>
+              <tr><td><div style="font-weight:600">Khalid Al-Amoudi</div><div style="font-size:10px;color:var(--text3)">+966 50 111 1111</div></td><td>Riyadh Central</td><td style="font-size:11px">Motorcycle • RYD-1234</td><td><span class="badge green">On Duty</span></td><td>⭐ 4.9</td><td style="font-weight:700;color:var(--accent2)">24</td><td>1,240</td></tr>
+              <tr><td><div style="font-weight:600">Saeed Mahmoud</div><div style="font-size:10px;color:var(--text3)">+966 50 222 2222</div></td><td>Riyadh North</td><td style="font-size:11px">Motorcycle • RYD-5678</td><td><span class="badge green">On Duty</span></td><td>⭐ 4.8</td><td style="font-weight:700;color:var(--green)">21</td><td>980</td></tr>
+              <tr><td><div style="font-weight:600">Rami Al-Ghamdi</div><div style="font-size:10px;color:var(--text3)">+966 50 333 3333</div></td><td>Riyadh South</td><td style="font-size:11px">Motorcycle • RYD-9012</td><td><span class="badge green">On Duty</span></td><td>⭐ 4.7</td><td style="font-weight:700;color:var(--amber)">18</td><td>870</td></tr>
+              <tr><td><div style="font-weight:600">Nasser Al-Dosari</div><div style="font-size:10px;color:var(--text3)">+966 50 444 4444</div></td><td>Jeddah Central</td><td style="font-size:11px">Motorcycle • JED-3310</td><td><span class="badge gray">Off Duty</span></td><td>⭐ 4.6</td><td style="color:var(--text3)">0</td><td>640</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ACCOUNTS -->
+      <div class="page" id="page-accounts">
+        <div class="stat-grid">
+          <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-val">SAR 82K</div><div class="stat-label">Collected This Month</div></div>
+          <div class="stat-card amber"><div class="stat-icon">⏳</div><div class="stat-val">SAR 48K</div><div class="stat-label">Outstanding</div></div>
+          <div class="stat-card red"><div class="stat-icon">⚠️</div><div class="stat-val">SAR 12K</div><div class="stat-label">Overdue</div></div>
+          <div class="stat-card purple"><div class="stat-icon">💹</div><div class="stat-val">SAR 78.6K</div><div class="stat-label">Net Profit</div></div>
+        </div>
+        <div class="tab-bar">
+          <div class="tab-item active" onclick="acctTab('invoices',this)">🧾 Invoices</div>
+          <div class="tab-item" onclick="acctTab('expenses',this)">💸 Expenses</div>
+          <div class="tab-item" onclick="acctTab('pnl',this)">📊 P&L</div>
+        </div>
+        <div id="acct-invoices">
+          <div class="card">
+            <table class="table">
+              <thead><tr><th>Invoice #</th><th>Customer</th><th>Subtotal</th><th>VAT 15%</th><th>Total</th><th>Status</th><th>Due Date</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td class="awb">INV-2026-001441</td><td>Fatima Store</td><td>SAR 3,000</td><td>SAR 450</td><td style="font-weight:700">SAR 3,450</td><td><span class="badge green">Paid</span></td><td>Jun 15</td><td>—</td></tr>
+                <tr><td class="awb">INV-2026-001440</td><td>Mohammed Tech</td><td>SAR 8,500</td><td>SAR 1,275</td><td style="font-weight:700">SAR 9,775</td><td><span class="badge amber">Unpaid</span></td><td>Jun 20</td><td><button class="btn btn-ghost btn-sm">💳 Pay</button></td></tr>
+                <tr><td class="awb">INV-2026-001438</td><td>Khalid Electronics</td><td>SAR 6,800</td><td>SAR 1,020</td><td style="font-weight:700">SAR 7,820</td><td><span class="badge red">Overdue</span></td><td>May 31</td><td><button class="btn btn-ghost btn-sm">💳 Pay</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div id="acct-expenses" style="display:none">
+          <div class="card">
+            <table class="table">
+              <thead><tr><th>Category</th><th>Description</th><th>Amount</th><th>Date</th></tr></thead>
+              <tbody>
+                <tr><td><span class="badge amber">Fuel</span></td><td>Fleet fuel — June week 1</td><td style="color:var(--red);font-weight:600">SAR 8,400</td><td style="color:var(--text3)">Jun 06</td></tr>
+                <tr><td><span class="badge purple">Salaries</span></td><td>Driver payroll — June</td><td style="color:var(--red);font-weight:600">SAR 42,000</td><td style="color:var(--text3)">Jun 01</td></tr>
+                <tr><td><span class="badge blue">Maintenance</span></td><td>Truck #A7 service & oil change</td><td style="color:var(--red);font-weight:600">SAR 2,100</td><td style="color:var(--text3)">Jun 05</td></tr>
+                <tr><td><span class="badge gray">Rent</span></td><td>Riyadh Hub monthly rent</td><td style="color:var(--red);font-weight:600">SAR 15,000</td><td style="color:var(--text3)">Jun 01</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div id="acct-pnl" style="display:none">
+          <div class="grid2">
+            <div class="card">
+              <div style="font-size:12px;font-weight:600;margin-bottom:12px">📊 June 2026 Profit & Loss</div>
+              <div style="font-size:12px">
+                <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text3)">Delivery Revenue</span><span style="color:var(--green)">SAR 148,200</span></div>
+                <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text3)">COD Commission (2%)</span><span style="color:var(--green)">SAR 12,400</span></div>
+                <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:2px solid var(--border2);font-weight:700"><span>Total Revenue</span><span style="color:var(--green)">SAR 160,600</span></div>
+                <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text3)">Driver Salaries</span><span style="color:var(--red)">− SAR 42,000</span></div>
+                <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text3)">Fuel & Maintenance</span><span style="color:var(--red)">− SAR 30,100</span></div>
+                <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text3)">Rent & Utilities</span><span style="color:var(--red)">− SAR 18,200</span></div>
+                <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:2px solid var(--border2);font-weight:700"><span>Total Expenses</span><span style="color:var(--red)">− SAR 82,000</span></div>
+                <div style="display:flex;justify-content:space-between;padding:10px 0;font-size:16px;font-weight:700"><span>NET PROFIT</span><span style="color:var(--green)">SAR 78,600</span></div>
+                <div style="text-align:right;font-size:10px;color:var(--text3)">Margin: 48.9% • VAT Payable: SAR 24,090</div>
+              </div>
+            </div>
+            <div class="card">
+              <div style="font-size:12px;font-weight:600;margin-bottom:12px">📋 Expense Breakdown</div>
+              <div style="font-size:12px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="color:var(--text2)">Driver Salaries</span><div style="flex:1;margin:0 10px"><div class="pb"><div class="pb-fill" style="width:84%;background:var(--purple)"></div></div></div><span style="color:var(--red);min-width:70px;text-align:right">SAR 42K</span></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="color:var(--text2)">Fuel</span><div style="flex:1;margin:0 10px"><div class="pb"><div class="pb-fill" style="width:56%;background:var(--amber)"></div></div></div><span style="color:var(--red);min-width:70px;text-align:right">SAR 28K</span></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="color:var(--text2)">Rent</span><div style="flex:1;margin:0 10px"><div class="pb"><div class="pb-fill" style="width:30%;background:var(--cyan)"></div></div></div><span style="color:var(--red);min-width:70px;text-align:right">SAR 15K</span></div>
+                <div style="display:flex;justify-content:space-between;align-items:center"><span style="color:var(--text2)">Maintenance</span><div style="flex:1;margin:0 10px"><div class="pb"><div class="pb-fill" style="width:20%;background:var(--blue,var(--accent))"></div></div></div><span style="color:var(--red);min-width:70px;text-align:right">SAR 10K</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INVENTORY -->
+      <div class="page" id="page-inventory">
+        <div class="stat-grid" style="margin-bottom:12px">
+          <div class="stat-card blue" style="padding:10px"><div class="stat-val" style="font-size:18px">8</div><div class="stat-label">Total Items</div></div>
+          <div class="stat-card amber" style="padding:10px"><div class="stat-val" style="font-size:18px">3</div><div class="stat-label">Low Stock ⚠️</div></div>
+          <div class="stat-card red" style="padding:10px"><div class="stat-val" style="font-size:18px">1</div><div class="stat-label">Out of Stock</div></div>
+          <div class="stat-card green" style="padding:10px"><div class="stat-val" style="font-size:18px">SAR 24.6K</div><div class="stat-label">Total Value</div></div>
+        </div>
+        <div class="card">
+          <table class="table">
+            <thead><tr><th>Item</th><th>Category</th><th>SKU</th><th>In Stock</th><th>Min Level</th><th>Unit Cost</th><th>Status</th><th>Adjust</th></tr></thead>
+            <tbody>
+              <tr><td style="font-weight:600">Small Box 30×20×15cm</td><td><span class="badge blue">Packaging</span></td><td class="awb">BOX-SM-001</td><td style="color:var(--green);font-weight:600">2,400</td><td>500</td><td>SAR 2.50</td><td><span class="badge green">OK</span></td><td><button class="btn btn-ghost btn-sm">+/−</button></td></tr>
+              <tr><td style="font-weight:600">Large Box 80×60×50cm</td><td><span class="badge blue">Packaging</span></td><td class="awb">BOX-LG-001</td><td style="color:var(--amber);font-weight:600">180</td><td>200</td><td>SAR 7.50</td><td><span class="badge amber">Low Stock</span></td><td><button class="btn btn-ghost btn-sm">+/−</button></td></tr>
+              <tr><td style="font-weight:600">Bubble Wrap Roll</td><td><span class="badge gray">Supplies</span></td><td class="awb">WRAP-BUB-001</td><td style="color:var(--amber);font-weight:600">45</td><td>50</td><td>SAR 18.00</td><td><span class="badge amber">Low Stock</span></td><td><button class="btn btn-ghost btn-sm">+/−</button></td></tr>
+              <tr><td style="font-weight:600">AWB Label Paper 500pk</td><td><span class="badge purple">Stationery</span></td><td class="awb">STAT-LBL-001</td><td style="color:var(--red);font-weight:600">0</td><td>20</td><td>SAR 35.00</td><td><span class="badge red">Out of Stock</span></td><td><button class="btn btn-ghost btn-sm">+/−</button></td></tr>
+              <tr><td style="font-weight:600">Packing Tape Roll</td><td><span class="badge gray">Supplies</span></td><td class="awb">TAPE-001</td><td style="color:var(--green);font-weight:600">320</td><td>100</td><td>SAR 3.50</td><td><span class="badge green">OK</span></td><td><button class="btn btn-ghost btn-sm">+/−</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PICKUP -->
+      <div class="page" id="page-pickup">
+        <div class="stat-grid" style="margin-bottom:12px">
+          <div class="stat-card amber" style="padding:10px"><div class="stat-val" style="font-size:18px">23</div><div class="stat-label">Pending</div></div>
+          <div class="stat-card blue" style="padding:10px"><div class="stat-val" style="font-size:18px">41</div><div class="stat-label">Assigned</div></div>
+          <div class="stat-card green" style="padding:10px"><div class="stat-val" style="font-size:18px">188</div><div class="stat-label">Completed Today</div></div>
+          <div class="stat-card red" style="padding:10px"><div class="stat-val" style="font-size:18px">3</div><div class="stat-label">Failed</div></div>
+        </div>
+        <div class="card">
+          <table class="table">
+            <thead><tr><th>Customer</th><th>Address</th><th>Pieces</th><th>Scheduled</th><th>Driver</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><div style="font-weight:600">Ahmed Al-Rashid</div><div style="font-size:10px;color:var(--text3)">+966 50 100 0001</div></td><td style="font-size:11px">Al Olaya Street, Building 12, Riyadh</td><td style="font-weight:700">5</td><td style="font-size:11px;color:var(--text3)">Today • 14:00</td><td>Khalid A.</td><td><span class="badge blue">Assigned</span></td></tr>
+              <tr><td><div style="font-weight:600">Sara Fashion</div><div style="font-size:10px;color:var(--text3)">+966 50 400 0004</div></td><td style="font-size:11px">Al Malaz District, Shop 44, Riyadh</td><td style="font-weight:700">3</td><td style="font-size:11px;color:var(--text3)">Today • 16:00</td><td>Saeed M.</td><td><span class="badge blue">Assigned</span></td></tr>
+              <tr><td><div style="font-weight:600">Mohammed Tech</div><div style="font-size:10px;color:var(--text3)">+966 55 300 0003</div></td><td style="font-size:11px">King Fahd Road, Tower B, Riyadh</td><td style="font-weight:700">10</td><td style="font-size:11px;color:var(--text3)">Today • 18:00</td><td style="color:var(--red)">Unassigned</td><td><span class="badge amber">Pending</span></td></tr>
+              <tr><td><div style="font-weight:600">Turki Wholesale</div><div style="font-size:10px;color:var(--text3)">+966 55 700 0007</div></td><td style="font-size:11px">Sulaimaniyah, Villa 22, Riyadh</td><td style="font-weight:700">8</td><td style="font-size:11px;color:var(--text3)">Tomorrow • 10:00</td><td style="color:var(--red)">Unassigned</td><td><span class="badge amber">Pending</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="page" id="page-reports">
+        <div class="tab-bar">
+          <div class="tab-item active">📅 Daily Report</div>
+          <div class="tab-item">📈 Revenue</div>
+          <div class="tab-item">🏍️ Performance</div>
+        </div>
+        <div class="stat-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px">
+          <div class="stat-card blue" style="padding:10px"><div class="stat-val" style="font-size:18px">48</div><div class="stat-label">Total Bookings</div></div>
+          <div class="stat-card green" style="padding:10px"><div class="stat-val" style="font-size:18px">31</div><div class="stat-label">Delivered</div></div>
+          <div class="stat-card blue" style="padding:10px"><div class="stat-val" style="font-size:18px">12</div><div class="stat-label">In Transit</div></div>
+          <div class="stat-card red" style="padding:10px"><div class="stat-val" style="font-size:18px">2</div><div class="stat-label">Returned</div></div>
+          <div class="stat-card purple" style="padding:10px"><div class="stat-val" style="font-size:18px">SAR 6,240</div><div class="stat-label">Today Revenue</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">📊 Today's Shipments — Jun 08, 2026</div><button class="btn btn-ghost btn-sm">📤 Export Excel</button></div>
+          <table class="table">
+            <thead><tr><th>AWB</th><th>Sender</th><th>Receiver</th><th>Route</th><th>Type</th><th>Weight</th><th>Status</th><th>Charges</th><th>Driver</th></tr></thead>
+            <tbody>
+              <tr><td class="awb">SW-2026-008826</td><td>Turki Wholesale</td><td>Omar Store</td><td style="font-size:10px;color:var(--text3)">RYD→RYD</td><td><span class="badge blue">Parcel</span></td><td>12 kg</td><td><span class="badge gray">Booked</span></td><td>SAR 28.75</td><td>—</td></tr>
+              <tr><td class="awb">SW-2026-008827</td><td>Ahmed Pharmacy</td><td>City Hospital</td><td style="font-size:10px;color:var(--text3)">RYD→RYD</td><td><span class="badge purple">Refrig.</span></td><td>3.5 kg</td><td><span class="badge green">Delivered</span></td><td>SAR 57.50</td><td>Khalid A.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div class="page" id="page-notifications">
+        <div class="card">
+          <div class="card-header"><div class="card-title">🔔 Notifications</div><button class="btn btn-ghost btn-sm">✅ Mark All Read</button></div>
+          <div id="notif-list">
+            <div class="notif-row" style="display:flex;gap:10px;padding:10px;border-bottom:1px solid var(--border);background:rgba(79,110,247,.04);cursor:pointer" onclick="this.style.background='transparent';this.querySelector('.nd').style.display='none'">
+              <div style="width:34px;height:34px;border-radius:50%;background:rgba(79,110,247,.12);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">📦</div>
+              <div style="flex:1"><div style="font-weight:600;font-size:12px">New shipment booked</div><div style="font-size:11px;color:var(--text3);margin-top:2px">SW-2026-008826 — Turki Wholesale → Omar Store (Riyadh)</div><div style="font-size:10px;color:var(--text3);margin-top:3px">2 minutes ago</div></div>
+              <div class="nd" style="width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:4px;flex-shrink:0"></div>
+            </div>
+            <div class="notif-row" style="display:flex;gap:10px;padding:10px;border-bottom:1px solid var(--border);background:rgba(79,110,247,.04);cursor:pointer" onclick="this.style.background='transparent';this.querySelector('.nd').style.display='none'">
+              <div style="width:34px;height:34px;border-radius:50%;background:rgba(45,212,160,.12);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">✅</div>
+              <div style="flex:1"><div style="font-weight:600;font-size:12px">Shipment delivered</div><div style="font-size:11px;color:var(--text3);margin-top:2px">SW-2026-008821 delivered to Fatima Store in Jeddah</div><div style="font-size:10px;color:var(--text3);margin-top:3px">18 minutes ago</div></div>
+              <div class="nd" style="width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:4px;flex-shrink:0"></div>
+            </div>
+            <div style="display:flex;gap:10px;padding:10px;border-bottom:1px solid var(--border)">
+              <div style="width:34px;height:34px;border-radius:50%;background:rgba(240,160,53,.12);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">⚠️</div>
+              <div style="flex:1"><div style="font-weight:500;font-size:12px;color:var(--text2)">Low stock alert</div><div style="font-size:11px;color:var(--text3);margin-top:2px">AWB Label Paper (STAT-LBL-001) is out of stock</div><div style="font-size:10px;color:var(--text3);margin-top:3px">1 hour ago</div></div>
+            </div>
+            <div style="display:flex;gap:10px;padding:10px">
+              <div style="width:34px;height:34px;border-radius:50%;background:rgba(45,212,160,.12);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">💰</div>
+              <div style="flex:1"><div style="font-weight:500;font-size:12px;color:var(--text2)">Payment received</div><div style="font-size:11px;color:var(--text3);margin-top:2px">INV-2026-001441 — SAR 3,450 from Fatima Store</div><div style="font-size:10px;color:var(--text3);margin-top:3px">3 hours ago</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="page" id="page-settings">
+        <div class="grid2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">🏢 Company Information</div></div>
+            <div class="form-group"><label class="form-label">Company Name</label><input class="form-control" value="Swift Logistics Co." /></div>
+            <div class="form-group"><label class="form-label">VAT Number</label><input class="form-control" value="310123456700003" /></div>
+            <div class="form-group"><label class="form-label">CR Number</label><input class="form-control" value="1010123456" /></div>
+            <div class="form-group"><label class="form-label">Phone</label><input class="form-control" value="+966 11 200 0000" /></div>
+            <button class="btn btn-primary btn-sm">💾 Save Changes</button>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">💰 Billing Settings</div></div>
+              <div style="font-size:12px">
+                <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text3)">VAT Rate</span><span style="font-weight:600;color:var(--accent2)">15%</span></div>
+                <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text3)">COD Fee</span><span style="font-weight:600;color:var(--accent2)">2%</span></div>
+                <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text3)">Currency</span><span style="font-weight:600;color:var(--accent2)">SAR</span></div>
+                <div style="display:flex;justify-content:space-between;padding:7px 0"><span style="color:var(--text3)">Payment Terms</span><span style="font-weight:600;color:var(--accent2)">30 days</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">🔔 Notification Channels</div></div>
+              <div style="font-size:12px">
+                <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)"><span>SMS (Unifonic)</span><span class="badge green">Enabled</span></div>
+                <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)"><span>Email (SMTP)</span><span class="badge green">Enabled</span></div>
+                <div style="display:flex;justify-content:space-between;padding:7px 0"><span>WhatsApp</span><span class="badge red">Disabled</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function showPage(id, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  var target = document.getElementById('page-' + id);
+  if (target) target.classList.add('active');
+  if (navEl) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    navEl.classList.add('active');
+  }
+}
+
+function calcPrice() {
+  var areas = {within_city:{parcel:20},intercity:{parcel:35},remote:{parcel:60}};
+  var wrates = {within_city:4,intercity:8,remote:12};
+  var area = document.getElementById('area-sel').value;
+  var weight = parseFloat(document.getElementById('weight-inp').value) || 0.5;
+  var cod = parseFloat(document.getElementById('cod-inp').value) || 0;
+  var base = (areas[area] && areas[area].parcel) || 35;
+  var extra = Math.max(0, weight - 0.5) * (wrates[area] || 8);
+  var codFee = cod * 0.02;
+  var sub = base + extra + codFee;
+  var vat = sub * 0.15;
+  var total = sub + vat;
+  document.getElementById('sub-val').textContent = 'SAR ' + sub.toFixed(2);
+  document.getElementById('vat-val').textContent = 'SAR ' + vat.toFixed(2);
+  document.getElementById('total-val').textContent = 'SAR ' + total.toFixed(2);
+}
+
+function createShipment() {
+  document.getElementById('create-success').style.display = 'block';
+  setTimeout(function() { showPage('tracking', null); }, 2000);
+}
+
+function doTrack() {
+  var awb = document.getElementById('track-input').value.trim().toUpperCase();
+  document.getElementById('track-awb').textContent = awb || 'SW-2026-008822';
+}
+
+function acctTab(tab, el) {
+  document.querySelectorAll('#page-accounts .tab-item').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  ['invoices','expenses','pnl'].forEach(function(t) {
+    var el2 = document.getElementById('acct-' + t);
+    if (el2) el2.style.display = t === tab ? 'block' : 'none';
+  });
+}
+</script>
